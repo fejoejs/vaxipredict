@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+uploads/*
+!uploads/cdc_vaccine_hesitancy.csv
+.venv/
