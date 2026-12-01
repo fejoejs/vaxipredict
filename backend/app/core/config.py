@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     CORS_ORIGINS: str = "http://localhost:5173,http://localhost:5174,http://localhost:4173"
 
     UPLOAD_DIR: str = "uploads"
-    MODEL_CHECKPOINT_PATH: str = ""
+    MODEL_CHECKPOINT_PATH: str = "checkpoints/hybrid.pt"
 
     # WhatsApp Business API Settings
     WHATSAPP_PHONE_NUMBER_ID: str = ""

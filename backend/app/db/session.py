@@ -3,17 +3,26 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
 
-connect_args = {}
-if settings.DATABASE_URL.startswith("sqlite"):
-    connect_args = {"check_same_thread": False}
-
 db_url = settings.DATABASE_URL
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql://", 1)
 
-engine = create_engine(
-    db_url, pool_pre_ping=True, connect_args=connect_args
-)
+connect_args = {}
+engine_kwargs = {"pool_pre_ping": True}
+
+if db_url.startswith("sqlite"):
+    connect_args = {"check_same_thread": False}
+else:
+    connect_args = {"connect_timeout": 10}
+    if "localhost" not in db_url and "127.0.0.1" not in db_url and "sslmode=" not in db_url:
+        connect_args["sslmode"] = "require"
+    engine_kwargs.update({
+        "pool_size": 3,
+        "max_overflow": 5,
+        "pool_recycle": 300,
+    })
+
+engine = create_engine(db_url, connect_args=connect_args, **engine_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 

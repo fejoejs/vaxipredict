@@ -154,8 +154,16 @@ class HybridPredictor:
         self._maybe_load_checkpoint()
 
     def _maybe_load_checkpoint(self) -> None:
-        if self.checkpoint_path and os.path.exists(self.checkpoint_path):
-            state = torch.load(self.checkpoint_path, map_location="cpu")
+        if not self.checkpoint_path:
+            return
+        path = self.checkpoint_path
+        if not os.path.exists(path):
+            backend_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            candidate = os.path.join(backend_root, path)
+            if os.path.exists(candidate):
+                path = candidate
+        if os.path.exists(path):
+            state = torch.load(path, map_location="cpu")
             self.model.load_state_dict(state)
             self.model_version = "hybrid-gnn-lstm-v1-trained"
 
@@ -206,5 +214,12 @@ class HybridPredictor:
         return results
 
 
-# Module-level singleton so weights aren't reloaded on every request.
-predictor = HybridPredictor()
+# Lazily instantiated singleton so PyTorch weights are only loaded on first prediction.
+_predictor: HybridPredictor | None = None
+
+
+def get_predictor() -> HybridPredictor:
+    global _predictor
+    if _predictor is None:
+        _predictor = HybridPredictor()
+    return _predictor

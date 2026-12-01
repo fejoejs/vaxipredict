@@ -1,3 +1,4 @@
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -35,6 +36,7 @@ from app.api.routes import (
     ai,
 )
 
+logger = logging.getLogger(__name__)
 app = FastAPI(title=settings.PROJECT_NAME, version="1.0.0")
 
 app.add_middleware(
@@ -71,7 +73,10 @@ def on_startup():
     # creates all tables if they don't already exist. Once the schema
     # stabilizes, switch to `alembic upgrade head` in the Render build step
     # and remove this call.
-    Base.metadata.create_all(bind=engine)
+    try:
+        Base.metadata.create_all(bind=engine)
+    except Exception as exc:
+        logger.warning("Skipping startup table initialization: %s", exc)
 
 
 @app.get("/")

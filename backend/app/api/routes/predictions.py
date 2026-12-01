@@ -12,7 +12,6 @@ from app.models.region import Region
 from app.models.user import User
 from app.models.dataset import Dataset
 from app.models.notification import Notification
-from app.ml.pipeline import run_hybrid_prediction
 
 router = APIRouter(prefix="/predictions", tags=["predictions"])
 
@@ -35,7 +34,8 @@ def run_predictions_background(task_id: str, period: str, user_id: uuid.UUID):
         prediction_tasks[task_id] = {"progress": 85, "status": "Fusing spatial-temporal representations..."}
         time.sleep(0.8)
         
-        # Run GNN-LSTM predictions
+        # Run GNN-LSTM predictions (imported lazily to avoid loading PyTorch on startup)
+        from app.ml.pipeline import run_hybrid_prediction
         pairs = run_hybrid_prediction(db)
         
         prediction_tasks[task_id] = {"progress": 95, "status": "Writing predictions to database..."}

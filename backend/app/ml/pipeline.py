@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.models.region import Region, RegionEdge
 from app.models.dataset import VaccinationRecord
-from app.ml.gnn_lstm import predictor, PredictionOutput
+from app.ml.gnn_lstm import get_predictor, PredictionOutput
 
 
 def build_region_graph(db: Session) -> tuple[list[Region], np.ndarray]:
@@ -88,5 +88,5 @@ def run_hybrid_prediction(db: Session) -> list[tuple[Region, PredictionOutput]]:
         return []
     node_features = build_node_features(db, regions)
     sequences = build_sequences(db, regions)
-    outputs = predictor.predict(node_features, adjacency, sequences)
+    outputs = get_predictor().predict(node_features, adjacency, sequences)
     return list(zip(regions, outputs))
